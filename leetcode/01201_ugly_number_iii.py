@@ -1,16 +1,5 @@
 class Solution:
     def nthUglyNumber(self, n: int, a: int, b: int, c: int) -> int:
-        def lcm(x: int, y: int) -> int:
-            return x * y // math.gcd(x, y)
-        ab, ac, bc = map(lambda x: lcm(*x), ((a, b), (a, c), (b, c)))
-        abc = lcm(a, bc)
-        def divcount(z: int) -> int:
-            return z // a + z // b + z // c - z // ab - z // bc - z // ac + z // abc
-        left, right = 0, 2 * 10**9 + 1
-        while left < right:
-            mid = (left + right) >> 1
-            if divcount(mid) < n:
-                left = mid + 1
-            else:
-                right = mid
-        return left
+        ab, ac, bc, abc = map(lambda x: lcm(*x), ((a, b), (a, c), (b, c), (a, b, c)))
+        f = lambda x: x // a + x // b + x // c + x // abc - x // ab - x // ac - x // bc
+        return bisect_left(range(min(n * min(a, b, c), 2_000_000_001)), n, key=f)
